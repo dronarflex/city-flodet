@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>City-flödet</title>
-<meta name="description" content="De viktigaste nyheterna om Manchester City och fotboll i övrigt – från etablerade nyhetskällor, utan sociala medier.">
-<meta name="theme-color" content="#6cabdd">
+<meta name="description" content="De viktigaste nyheterna och citaten om Manchester City och fotboll i övrigt – från etablerade nyhetskällor, utan sociala medier.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="City-flödet">
@@ -13,176 +14,317 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--sky:#6cabdd;--navy:#1c2c5b;--acc:#ff5f45;--bg:#f3f7fb;--card:#fff;--ink:#0f1a33;--mute:#57617a;--line:#dce5f0;--band:#6cabdd;--bandink:#0f1d3f;--tag:#e3f0fa;--tagink:#173a6a}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1322;--card:#141f38;--ink:#e9eef8;--mute:#9ba8c2;--line:#26334f;--band:#16294d;--bandink:#eaf2fb;--tag:#1f3760;--tagink:#cfe3f6}}
+:root{--bg:#fff;--ink:#0f1419;--mute:#536471;--line:#eff3f4;--hover:#f7f9f9;--card:#fff;--acc:#4a9ad6;--sky:#6cabdd;--navy:#1c2c5b;--hot:#f4212e;--head:rgba(255,255,255,.86)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#e7e9ea;--mute:#71767b;--line:#2f3336;--hover:#080808;--card:#000;--acc:#6cabdd;--head:rgba(0,0,0,.78)}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.12;margin:0}
-a{color:inherit}
-.wrap{max-width:860px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
-header{background:var(--band);color:var(--bandink);padding:max(24px,calc(env(safe-area-inset-top) + 12px)) 0 20px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:clamp(32px,7vw,48px);font-weight:700}
-.sub{margin:6px 0 0;opacity:.85}
-button{font:600 15px Inter,system-ui,sans-serif;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;-webkit-tap-highlight-color:transparent}
-button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#refresh{background:var(--navy);color:#fff;display:inline-flex;align-items:center;gap:8px}
-@media(prefers-color-scheme:dark){#refresh{background:var(--sky);color:#0b1322}}
-.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:none}
-.busy .spin{display:inline-block;animation:r .8s linear infinite}
-@keyframes r{to{transform:rotate(1turn)}}
-.result{display:inline-block;margin-top:18px;text-decoration:none;background:rgba(255,255,255,.5);border-radius:14px;padding:10px 14px}
-@media(prefers-color-scheme:dark){.result{background:rgba(255,255,255,.07)}}
-.result small{display:block;font-size:13px;opacity:.8}
-.result b{font:600 19px/1.25 Outfit,sans-serif}
-.meta{font-size:13px;margin-top:12px;opacity:.85}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.tabs{display:flex;gap:6px;padding:10px 0 8px}
-.tabs button{background:transparent;color:var(--mute);padding:0 16px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+svg{display:block}
+.col{max-width:600px;margin:0 auto;min-height:100vh;border-inline:1px solid var(--line)}
+@media(max-width:600px){.col{border:0}}
+
+/* sidhuvud */
+header{position:sticky;top:0;z-index:10;background:var(--head);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:53px;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo{width:32px;height:32px;border-radius:50%;background:var(--sky);display:grid;place-items:center}
+.logo i{width:20px;height:20px;border-radius:50%;border:4px solid var(--navy);background:#fff;display:block}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.icon-btn:hover{background:var(--hover)}
+.icon-btn.busy svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.tabs{display:flex}
+.tabs button{flex:1;height:53px;color:var(--mute);font-weight:500;position:relative}
+.tabs button:hover{background:var(--hover)}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:56px;height:4px;border-radius:2px;background:var(--acc)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;min-height:36px;font-size:14px;padding:0 14px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.chips button[aria-pressed=true]{border-color:var(--sky);background:var(--tag)}
-main{padding:18px 0 calc(40px + env(safe-area-inset-bottom))}
-.story{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
-.story h3{font-size:19px;font-weight:600;margin:8px 0 6px}
-.story h3 a{text-decoration:none}
-.story h3 a:hover{text-decoration:underline}
-.story p{margin:0;color:var(--mute);font-size:15px;max-width:66ch}
-.lead{background:var(--navy);border-color:var(--navy);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:16px}
-@media(prefers-color-scheme:dark){.lead{background:#1d3566;border-color:#1d3566}}
-.lead h3{font-size:clamp(24px,5vw,32px)}
-.lead p{color:#dbe7f5}
-.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
-.lead .tags{color:#b9d6ef}
-.tag{border-radius:6px;padding:1px 8px;background:var(--tag);color:var(--tagink);font-weight:500}
-.lead .tag{background:rgba(255,255,255,.16);color:#fff}
-.hot{background:var(--acc)!important;color:#fff!important}
-.rumor{background:transparent!important;border:1px dashed currentColor;color:inherit!important}
-.q{margin:12px 0 0;padding:2px 0 2px 12px;border-left:3px solid var(--sky);font-style:italic;max-width:64ch}
-.q cite{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:2px}
-.lead .q cite{color:#b9d6ef}
-.srcs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:10px;color:var(--mute)}
-.lead .srcs{color:#b9d6ef}
-.srcs a{text-decoration:none;font-weight:600;color:var(--ink);padding:6px 0}
-.lead .srcs a{color:#fff}
-.srcs a:hover{text-decoration:underline}
-.state{text-align:center;padding:40px 16px;color:var(--mute)}
-.state b{display:block;color:var(--ink);font:600 20px Outfit,sans-serif;margin-bottom:6px}
-.err{background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
-.note{font-size:13px;color:var(--mute);margin-top:24px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.chips button{flex:none;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* inlägg */
+.post{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:relative}
+.post:hover{background:var(--hover)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;letter-spacing:-.02em}
+.av.sm{width:20px;height:20px;font-size:9px}
+.body{flex:1}
+.hd{display:flex;align-items:baseline;gap:4px;white-space:nowrap;overflow:hidden;color:var(--mute)}
+.hd b{color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.hd .dot{flex:none}
+.new{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-left:4px;flex:none;align-self:center}
+.text{margin:2px 0 0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.text a:hover{text-decoration:underline}
+.sum{margin:6px 0 0;color:var(--mute);overflow-wrap:anywhere}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--hover);border:1px solid var(--line);color:var(--mute)}
+.pill.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.pill.rumor{border-style:dashed}
+
+/* citatkort, som ett citerat inlägg */
+.qcard{display:block;margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:12px}
+.qcard:hover{background:var(--hover)}
+.qhd{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden}
+.qhd b{color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.qtext{margin:6px 0 0;font-size:17px;line-height:1.38;overflow-wrap:anywhere}
+.qtext::before{content:"”";color:var(--acc);font-weight:800;margin-right:2px}
+.more-q{margin-top:8px;color:var(--acc);font-size:14px;font-weight:500;min-height:32px}
+.more-q:hover{text-decoration:underline}
+
+.link{display:flex;align-items:center;gap:10px;margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:10px 12px;color:var(--mute);font-size:14px}
+.link:hover{background:var(--hover)}
+.link span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acts{display:flex;justify-content:space-between;max-width:360px;margin-top:6px;color:var(--mute);font-size:13px}
+.acts button,.acts a{display:flex;align-items:center;gap:4px;min-height:36px;padding-right:8px}
+.acts button:hover,.acts a:hover{color:var(--acc)}
+.srcs{display:none;margin-top:4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.srcs.open{display:block}
+.srcs a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.srcs a:last-child{border:0}
+.srcs a:hover{background:var(--hover)}
+.srcs small{color:var(--mute);margin-left:auto;flex:none}
+
+/* citatflödet */
+.qpost .qbig{margin:4px 0 0;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+.qpost .qbig::before{content:"”";color:var(--acc);font-weight:800;font-size:26px;line-height:0;vertical-align:-6px;margin-right:3px}
+.about{display:block;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--mute)}
+.about b{display:block;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.about:hover{background:var(--hover)}
+
+.pin{color:var(--mute);font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;margin:0 0 2px 0}
+.score{font-size:22px;font-weight:800;margin:4px 0 0}
+
+.state{padding:48px 24px;text-align:center;color:var(--mute)}
+.state b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.skel{height:120px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--bg),var(--hover),var(--bg));background-size:200% 100%;animation:sh 1.4s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.err{margin:12px 16px;padding:10px 12px;border:1px solid var(--hot);border-radius:12px;font-size:14px}
+.foot{padding:24px 16px calc(32px + env(safe-area-inset-bottom));color:var(--mute);font-size:13px}
+
+.pill-new{position:fixed;left:50%;transform:translate(-50%,-160px);visibility:hidden;top:calc(env(safe-area-inset-top) + 116px);z-index:20;background:var(--acc);color:#fff;font-weight:700;padding:8px 16px;border-radius:999px;box-shadow:0 2px 12px rgba(0,0,0,.25);transition:transform .25s}
+.pill-new.show{transform:translate(-50%,0);visibility:visible}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.show{opacity:1}
+.ptr{height:0;overflow:hidden;display:grid;place-items:center;color:var(--mute);font-size:13px;transition:height .2s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <h1>City-flödet</h1>
-        <p class="sub">Det viktigaste om Manchester City – utan bruset.</p>
-      </div>
-      <button id="refresh" type="button"><i class="spin"></i>Uppdatera</button>
+<div class="col">
+  <header>
+    <div class="bar">
+      <div class="brand"><span class="logo"><i></i></span>City-flödet</div>
+      <button class="icon-btn" id="refresh" type="button" aria-label="Uppdatera">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+      </button>
     </div>
-    <div id="result"></div>
-    <div class="meta" id="meta">Hämtar nyheter…</div>
-  </div>
-</header>
-<nav>
-  <div class="wrap">
     <div class="tabs" role="tablist">
-      <button id="t-city" role="tab" aria-selected="true" type="button">City</button>
-      <button id="t-world" role="tab" aria-selected="false" type="button">Fotboll i övrigt</button>
+      <button type="button" role="tab" data-t="city" aria-selected="true">City</button>
+      <button type="button" role="tab" data-t="quotes" aria-selected="false">Citat</button>
+      <button type="button" role="tab" data-t="world" aria-selected="false">Fotboll</button>
     </div>
-    <div class="chips" id="chips"></div>
-  </div>
-</nav>
-<main class="wrap">
+  </header>
+  <div class="ptr" id="ptr">Släpp för att uppdatera</div>
+  <div class="chips" id="chips"></div>
   <div id="err"></div>
-  <div id="feed"><div class="state"><b>Hämtar nyheter…</b></div></div>
-  <p class="note">Rubrikerna hämtas automatiskt var 15:e minut från BBC Sport, The Guardian, Sky Sports, Manchester Evening News och svenska medier via Google Nyheter. Nyheter som många källor skriver om hamnar högst upp.</p>
-</main>
+  <main id="feed"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>
+  <p class="foot" id="foot"></p>
+</div>
+<button class="pill-new" id="pillnew" type="button">↑ Nya inlägg</button>
+<div class="toast" id="toast" role="status"></div>
 <script>
 {
-const K = 'cityflode-cache-v1';
-const CATS = [['alla','Alla'],['match','Match'],['transfer','Transfers'],['skada','Skador'],['klubb','Klubben'],['övrigt','Övrigt']];
-const LABEL = Object.fromEntries(CATS);
+const K = 'cityflode-cache-v2', SEEN = 'cityflode-seen-v1', UI = 'cityflode-ui-v1';
+const CATS = { city: [['alla','Alla'],['match','Match'],['transfer','Transfers'],['skada','Skador'],['klubb','Klubben'],['övrigt','Övrigt']],
+               quotes: [['city','City'],['world','Övrig fotboll'],['all','Alla']] };
+CATS.world = CATS.city;
+const LABEL = Object.fromEntries(CATS.city);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ok = u => typeof u === 'string' && /^https?:\/\//i.test(u) ? u : '';
-let data = null, tab = 'city', cat = 'alla', loading = false;
-try { data = JSON.parse(localStorage.getItem(K)); tab = localStorage.getItem(K + '-tab') || 'city'; } catch {}
+const ok = u => typeof u === 'string' && /^https?:\/\//i.test(u) ? u : '#';
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-const ago = iso => {
+let data = store.get(K, null);
+let ui = { tab: 'city', city: 'alla', world: 'alla', quotes: 'city', ...store.get(UI, {}) };
+let seen = new Set(store.get(SEEN, []));
+let fresh = new Set();        // id:n som är nya sedan förra besöket
+let loading = false;
+
+// färg och initialer för källor och personer
+const COLORS = { 'BBC Sport': '#111', 'The Guardian': '#052962', 'Sky Sports': '#c8102e', 'Manchester Evening News': '#0072bc',
+  'Mirror': '#e2001a', 'Daily Mail': '#004db3', 'ESPN': '#d00', 'Expressen': '#e4002b', 'Aftonbladet': '#ffcc00', 'talkSPORT': '#e6007e',
+  'Football365': '#00a650', 'Evening Standard': '#1a1a1a', 'SvD': '#1f2b44', 'DN': '#000', '90min': '#5b2ef5' };
+const PAL = ['#1c2c5b','#4a9ad6','#7856ff','#00897b','#f4511e','#8e24aa','#3949ab','#00838f','#6d4c41','#c2185b'];
+const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const colorOf = n => COLORS[n] || PAL[hash(n) % PAL.length];
+const initials = n => { const w = String(n).replace(/^The\s+/i, '').split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : w[0]?.slice(0, 2) || '?').toUpperCase(); };
+const av = (n, cls = '') => `<span class="av ${cls}" style="background:${colorOf(n)};${colorOf(n) === '#ffcc00' ? 'color:#000' : ''}" aria-hidden="true">${esc(initials(n))}</span>`;
+const domain = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
+const when = iso => {
   const d = new Date(iso); if (isNaN(d)) return '';
   const m = Math.round((Date.now() - d) / 60000);
-  if (m < 2) return 'Just nu';
-  if (m < 60) return `${m} min sedan`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `${h} tim sedan`;
-  const days = Math.round(h / 24);
-  return days === 1 ? 'I går' : `${days} dagar sedan`;
+  if (m < 1) return 'nu';
+  if (m < 60) return `${m} min`;
+  if (m < 60 * 24) return `${Math.round(m / 60)} t`;
+  return d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }).replace('.', '');
 };
 
-function story(s, lead) {
-  const tags = [
-    lead ? '<span class="tag hot">Största nyheten</span>' : '',
-    `<span class="tag">${esc(LABEL[s.category] || 'Övrigt')}</span>`,
-    s.rumor ? '<span class="tag rumor">Rykte</span>' : '',
-    s.sources.length > 1 ? `<span>${s.sources.length} källor</span>` : '',
-    `<span>${esc(ago(s.published))}</span>`
+const I = {
+  src: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h11M4 12h16M4 17h9"/></svg>',
+  quote: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-.5v2H6a4 4 0 0 0 4-4V7zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-.5v2h.5a4 4 0 0 0 4-4V7z" opacity=".85"/></svg>',
+  share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+  open: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>',
+};
+
+function quoteCard(q) {
+  return `<a class="qcard" href="${esc(ok(q.url))}" target="_blank" rel="noopener">
+    <div class="qhd">${av(q.who, 'sm')}<b>${esc(q.who)}</b><span>· via ${esc(q.source)}</span></div>
+    <p class="qtext">${esc(q.text)}</p></a>`;
+}
+
+function post(s, i) {
+  const qs = s.quotes || [];
+  const isNew = fresh.has(s.id);
+  const pills = [
+    i === 0 && ui[ui.tab] === 'alla' ? '<span class="pill hot">Största nyheten</span>' : '',
+    `<span class="pill">${esc(LABEL[s.category] || 'Övrigt')}</span>`,
+    s.rumor ? '<span class="pill rumor">Rykte</span>' : ''
   ].join('');
-  const url = ok(s.url);
-  const q = s.quote && s.quote.text ? `<blockquote class="q">”${esc(s.quote.text)}”${s.quote.who ? `<cite>– ${esc(s.quote.who)}</cite>` : ''}</blockquote>` : '';
-  const srcs = s.sources.map(x => ok(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)} →</a>` : `<span>${esc(x.name)}</span>`).join('');
-  return `<article class="story${lead ? ' lead' : ''}"><div class="tags">${tags}</div><h3>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}</h3>${s.summary ? `<p>${esc(s.summary)}</p>` : ''}${q}<div class="srcs">${srcs}</div></article>`;
+  const srcList = s.sources.map(x => `<a href="${esc(ok(x.url))}" target="_blank" rel="noopener">${av(x.name, 'sm')}<span>${esc(x.name)}</span><small>${esc(domain(x.url))}</small></a>`).join('');
+  return `<article class="post" data-id="${esc(s.id)}">
+    ${av(s.source)}
+    <div class="body">
+      <div class="hd"><b>${esc(s.source)}</b><span class="dot">·</span><span>${esc(when(s.published))}</span>${isNew ? '<i class="new" title="Ny sedan sist"></i>' : ''}</div>
+      <p class="text"><a href="${esc(ok(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a></p>
+      ${s.summary ? `<p class="sum">${esc(s.summary)}</p>` : ''}
+      <div class="pills">${pills}</div>
+      ${qs.length ? quoteCard(qs[0]) : ''}
+      ${qs.length > 1 ? `<div class="extra" hidden>${qs.slice(1).map(quoteCard).join('')}</div><button class="more-q" type="button" data-more>Visa ${qs.length - 1} citat till</button>` : ''}
+      <div class="acts">
+        <button type="button" data-srcs aria-expanded="false">${I.src}<span>${s.sources.length} ${s.sources.length === 1 ? 'källa' : 'källor'}</span></button>
+        ${qs.length ? `<span style="display:flex;align-items:center;gap:4px">${I.quote}${qs.length} citat</span>` : ''}
+        <a href="${esc(ok(s.url))}" target="_blank" rel="noopener" aria-label="Öppna artikeln">${I.open}</a>
+        <button type="button" data-share aria-label="Dela">${I.share}</button>
+      </div>
+      <div class="srcs">${srcList}</div>
+    </div></article>`;
+}
+
+function qpost(q) {
+  return `<article class="post qpost">
+    ${av(q.who)}
+    <div class="body">
+      <div class="hd"><b>${esc(q.who)}</b><span class="dot">·</span><span>via ${esc(q.source)}</span><span class="dot">·</span><span>${esc(when(q.published))}</span>${fresh.has(q.story) ? '<i class="new"></i>' : ''}</div>
+      <p class="qbig">${esc(q.text)}</p>
+      <a class="about" href="${esc(ok(q.url))}" target="_blank" rel="noopener"><span>Ur artikeln</span><b>${esc(q.title)}</b></a>
+      <div class="acts"><a href="${esc(ok(q.url))}" target="_blank" rel="noopener">${I.open}<span>Läs</span></a><button type="button" data-share data-url="${esc(ok(q.url))}" data-title="${esc(q.who + ': ”' + q.text + '”')}" aria-label="Dela">${I.share}</button></div>
+    </div></article>`;
+}
+
+function pinned() {
+  const r = data?.lastResult;
+  if (!r?.text) return '';
+  return `<article class="post">${av(r.source || 'City')}<div class="body">
+    <div class="pin">${I.pin} Fäst · ${r.live ? 'Live-rapport' : 'Senaste resultat'}</div>
+    <div class="hd"><b>${esc(r.source || '')}</b><span class="dot">·</span><span>${esc(when(r.date))}</span></div>
+    <p class="score"><a href="${esc(ok(r.url))}" target="_blank" rel="noopener">${esc(r.text)}</a></p></div></article>`;
 }
 
 function render() {
+  const t = ui.tab;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  $('chips').innerHTML = CATS[t].map(([k, l]) => `<button type="button" data-c="${k}" aria-pressed="${ui[t] === k}">${l}</button>`).join('');
   $('refresh').classList.toggle('busy', loading);
-  $('refresh').disabled = loading;
-  $('t-city').setAttribute('aria-selected', tab === 'city');
-  $('t-world').setAttribute('aria-selected', tab === 'world');
-  $('chips').innerHTML = CATS.map(([k, l]) => `<button type="button" data-c="${k}" aria-pressed="${k === cat}">${l}</button>`).join('');
-  if (!data) { $('meta').textContent = loading ? 'Hämtar nyheter…' : ''; return; }
-  $('meta').textContent = (loading ? 'Söker efter nya… · ' : '') + `Nyheterna uppdaterades ${ago(data.updated).toLowerCase()}`;
-  const r = data.lastResult;
-  $('result').innerHTML = r && r.text ? `<a class="result" href="${esc(ok(r.url))}" target="_blank" rel="noopener"><small>${r.live ? 'Live-rapport' : 'Senaste resultat'} · ${esc(ago(r.date))}</small><b>${esc(r.text)}</b></a>` : '';
-  const list = (data[tab] || []).filter(s => cat === 'alla' || s.category === cat);
-  $('feed').innerHTML = list.length ? list.map((s, i) => story(s, i === 0 && cat === 'alla')).join('')
-    : '<div class="state"><b>Inget här just nu</b>Inga nyheter i den här kategorin.</div>';
+  if (!data) return;
+  let html = '';
+  if (t === 'quotes') {
+    const list = ui.quotes === 'city' ? data.quotes : ui.quotes === 'world' ? data.worldQuotes
+      : [...(data.quotes || []), ...(data.worldQuotes || [])].sort((a, b) => b.published.localeCompare(a.published));
+    html = list?.length ? list.map(qpost).join('') : '<div class="state"><b>Inga citat just nu</b>Citaten plockas ur artiklarna – fler dyker upp efter presskonferenser och matcher.</div>';
+  } else {
+    const list = (data[t] || []).filter(s => ui[t] === 'alla' || s.category === ui[t]);
+    html = (t === 'city' && ui.city === 'alla' ? pinned() : '') +
+      (list.length ? list.map(post).join('') : '<div class="state"><b>Inget här just nu</b>Inga nyheter i den här kategorin.</div>');
+  }
+  $('feed').innerHTML = html;
+  const n = (data.sources || []).length;
+  $('foot').textContent = `Uppdaterad ${when(data.updated) === 'nu' ? 'nyss' : 'för ' + when(data.updated) + ' sedan'} · ${n} källor, bl.a. ${(data.sources || []).filter(s => COLORS[s]).slice(0, 8).join(', ')}. Citat plockas automatiskt ur artiklarna och visas bara när det står tydligt vem som sa dem.`;
 }
 
-async function load() {
+const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 1800); };
+
+async function load(silent) {
   if (loading) return;
   loading = true; render();
   try {
     const res = await fetch('news.json?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
-    data = await res.json();
+    const next = await res.json();
+    const ids = [...(next.city || []), ...(next.world || [])].map(s => s.id);
+    fresh = new Set(seen.size ? ids.filter(id => !seen.has(id)) : []);
+    const gotNew = data && data.updated !== next.updated && fresh.size;
+    data = next;
+    store.set(K, data);
+    seen = new Set([...ids, ...seen].slice(0, 800));
+    store.set(SEEN, [...seen]);
     $('err').innerHTML = '';
-    try { localStorage.setItem(K, JSON.stringify(data)); } catch {}
+    if (gotNew && scrollY > 300) $('pillnew').classList.add('show');
   } catch {
     $('err').innerHTML = `<div class="err">${data ? 'Kunde inte hämta nya nyheter – visar de senast sparade.' : 'Kunde inte hämta nyheterna. Kontrollera uppkopplingen och försök igen.'}</div>`;
   }
   loading = false; render();
+  if (!silent && !$('err').innerHTML) toast(fresh.size ? `${fresh.size} nya inlägg` : 'Du är uppdaterad');
 }
 
-$('refresh').addEventListener('click', load);
-$('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cat = b.dataset.c; render(); } });
-const setTab = t => { tab = t; try { localStorage.setItem(K + '-tab', t); } catch {} render(); scrollTo({ top: 0 }); };
-$('t-city').addEventListener('click', () => setTab('city'));
-$('t-world').addEventListener('click', () => setTab('world'));
-// Hämta direkt när sidan öppnas, och igen när man kommer tillbaka till den
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
-addEventListener('pageshow', e => { if (e.persisted) load(); });
+// händelser
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  if (ui.tab === b.dataset.t) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  ui.tab = b.dataset.t; store.set(UI, ui); render(); scrollTo({ top: 0 });
+});
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { ui[ui.tab] = b.dataset.c; store.set(UI, ui); render(); } });
+$('refresh').addEventListener('click', () => load(false));
+$('pillnew').addEventListener('click', () => { $('pillnew').classList.remove('show'); scrollTo({ top: 0, behavior: 'smooth' }); });
+addEventListener('scroll', () => { if (scrollY < 100) $('pillnew').classList.remove('show'); }, { passive: true });
+$('feed').addEventListener('click', async e => {
+  const more = e.target.closest('[data-more]');
+  if (more) { const x = more.previousElementSibling; x.hidden = !x.hidden; more.textContent = x.hidden ? `Visa ${x.children.length} citat till` : 'Dölj citat'; return; }
+  const sb = e.target.closest('[data-srcs]');
+  if (sb) { const box = sb.closest('.body').querySelector('.srcs'); box.classList.toggle('open'); sb.setAttribute('aria-expanded', box.classList.contains('open')); return; }
+  const sh = e.target.closest('[data-share]');
+  if (sh) {
+    const art = sh.closest('.post'); const a = art.querySelector('.text a, .about');
+    const url = sh.dataset.url || a?.href, title = sh.dataset.title || a?.textContent.trim();
+    try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); toast('Länk kopierad'); } } catch {}
+  }
+});
+
+// dra nedåt för att uppdatera (mobil)
+{
+  let y0 = null, dy = 0;
+  addEventListener('touchstart', e => { y0 = scrollY <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    $('ptr').style.height = dy > 10 ? Math.min(60, dy / 2.2) + 'px' : '0';
+    $('ptr').textContent = dy > 120 ? 'Släpp för att uppdatera' : 'Dra för att uppdatera';
+  }, { passive: true });
+  addEventListener('touchend', () => { if (y0 !== null && dy > 120) load(false); y0 = null; $('ptr').style.height = '0'; });
+}
+
+// hämta direkt när sidan öppnas, och igen när man kommer tillbaka till den
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(true); });
+addEventListener('pageshow', e => { if (e.persisted) load(true); });
+setInterval(() => { if (document.visibilityState === 'visible') load(true); }, 5 * 60e3);
 render();
-load();
+load(true);
 }
 </script>
 </body>
