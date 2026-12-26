@@ -1,0 +1,58 @@
+name: Uppdatera nyheter
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # var 15:e minut (GitHub kan ibland dröja några minuter)
+  workflow_dispatch:          # gör att du kan köra den manuellt under fliken Actions
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Hämta nyheter
+        run: python build.py
+
+      - name: Bygg sidan
+        run: |
+          mkdir _site
+          cp index.html manifest.json news.json icon-*.png _site/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      # GitHub pausar schemalagda körningar i repon utan aktivitet på 60 dagar.
+      # En liten commit en gång i månaden håller igång dem.
+      - name: Håll schemat vid liv
+        run: |
+          if [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 2592000 ]; then
+            date -u > .keepalive
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .keepalive
+            git commit -m "Håll schemat vid liv"
+            git push
+          fi

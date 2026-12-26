@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>City-flödet</title>
+<meta name="description" content="De viktigaste nyheterna om Manchester City och fotboll i övrigt – från etablerade nyhetskällor, utan sociala medier.">
+<meta name="theme-color" content="#6cabdd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="City-flödet">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#6cabdd;--navy:#1c2c5b;--acc:#ff5f45;--bg:#f3f7fb;--card:#fff;--ink:#0f1a33;--mute:#57617a;--line:#dce5f0;--band:#6cabdd;--bandink:#0f1d3f;--tag:#e3f0fa;--tagink:#173a6a}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1322;--card:#141f38;--ink:#e9eef8;--mute:#9ba8c2;--line:#26334f;--band:#16294d;--bandink:#eaf2fb;--tag:#1f3760;--tagink:#cfe3f6}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.12;margin:0}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+header{background:var(--band);color:var(--bandink);padding:max(24px,calc(env(safe-area-inset-top) + 12px)) 0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,7vw,48px);font-weight:700}
+.sub{margin:6px 0 0;opacity:.85}
+button{font:600 15px Inter,system-ui,sans-serif;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#refresh{background:var(--navy);color:#fff;display:inline-flex;align-items:center;gap:8px}
+@media(prefers-color-scheme:dark){#refresh{background:var(--sky);color:#0b1322}}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:none}
+.busy .spin{display:inline-block;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+.result{display:inline-block;margin-top:18px;text-decoration:none;background:rgba(255,255,255,.5);border-radius:14px;padding:10px 14px}
+@media(prefers-color-scheme:dark){.result{background:rgba(255,255,255,.07)}}
+.result small{display:block;font-size:13px;opacity:.8}
+.result b{font:600 19px/1.25 Outfit,sans-serif}
+.meta{font-size:13px;margin-top:12px;opacity:.85}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.tabs{display:flex;gap:6px;padding:10px 0 8px}
+.tabs button{background:transparent;color:var(--mute);padding:0 16px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;font-size:14px;padding:0 14px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.chips button[aria-pressed=true]{border-color:var(--sky);background:var(--tag)}
+main{padding:18px 0 calc(40px + env(safe-area-inset-bottom))}
+.story{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
+.story h3{font-size:19px;font-weight:600;margin:8px 0 6px}
+.story h3 a{text-decoration:none}
+.story h3 a:hover{text-decoration:underline}
+.story p{margin:0;color:var(--mute);font-size:15px;max-width:66ch}
+.lead{background:var(--navy);border-color:var(--navy);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:16px}
+@media(prefers-color-scheme:dark){.lead{background:#1d3566;border-color:#1d3566}}
+.lead h3{font-size:clamp(24px,5vw,32px)}
+.lead p{color:#dbe7f5}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.lead .tags{color:#b9d6ef}
+.tag{border-radius:6px;padding:1px 8px;background:var(--tag);color:var(--tagink);font-weight:500}
+.lead .tag{background:rgba(255,255,255,.16);color:#fff}
+.hot{background:var(--acc)!important;color:#fff!important}
+.rumor{background:transparent!important;border:1px dashed currentColor;color:inherit!important}
+.q{margin:12px 0 0;padding:2px 0 2px 12px;border-left:3px solid var(--sky);font-style:italic;max-width:64ch}
+.q cite{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:2px}
+.lead .q cite{color:#b9d6ef}
+.srcs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:10px;color:var(--mute)}
+.lead .srcs{color:#b9d6ef}
+.srcs a{text-decoration:none;font-weight:600;color:var(--ink);padding:6px 0}
+.lead .srcs a{color:#fff}
+.srcs a:hover{text-decoration:underline}
+.state{text-align:center;padding:40px 16px;color:var(--mute)}
+.state b{display:block;color:var(--ink);font:600 20px Outfit,sans-serif;margin-bottom:6px}
+.err{background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.note{font-size:13px;color:var(--mute);margin-top:24px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>City-flödet</h1>
+        <p class="sub">Det viktigaste om Manchester City – utan bruset.</p>
+      </div>
+      <button id="refresh" type="button"><i class="spin"></i>Uppdatera</button>
+    </div>
+    <div id="result"></div>
+    <div class="meta" id="meta">Hämtar nyheter…</div>
+  </div>
+</header>
+<nav>
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button id="t-city" role="tab" aria-selected="true" type="button">City</button>
+      <button id="t-world" role="tab" aria-selected="false" type="button">Fotboll i övrigt</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</nav>
+<main class="wrap">
+  <div id="err"></div>
+  <div id="feed"><div class="state"><b>Hämtar nyheter…</b></div></div>
+  <p class="note">Rubrikerna hämtas automatiskt var 15:e minut från BBC Sport, The Guardian, Sky Sports, Manchester Evening News och svenska medier via Google Nyheter. Nyheter som många källor skriver om hamnar högst upp.</p>
+</main>
+<script>
+{
+const K = 'cityflode-cache-v1';
+const CATS = [['alla','Alla'],['match','Match'],['transfer','Transfers'],['skada','Skador'],['klubb','Klubben'],['övrigt','Övrigt']];
+const LABEL = Object.fromEntries(CATS);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ok = u => typeof u === 'string' && /^https?:\/\//i.test(u) ? u : '';
+let data = null, tab = 'city', cat = 'alla', loading = false;
+try { data = JSON.parse(localStorage.getItem(K)); tab = localStorage.getItem(K + '-tab') || 'city'; } catch {}
+
+const ago = iso => {
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const m = Math.round((Date.now() - d) / 60000);
+  if (m < 2) return 'Just nu';
+  if (m < 60) return `${m} min sedan`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} tim sedan`;
+  const days = Math.round(h / 24);
+  return days === 1 ? 'I går' : `${days} dagar sedan`;
+};
+
+function story(s, lead) {
+  const tags = [
+    lead ? '<span class="tag hot">Största nyheten</span>' : '',
+    `<span class="tag">${esc(LABEL[s.category] || 'Övrigt')}</span>`,
+    s.rumor ? '<span class="tag rumor">Rykte</span>' : '',
+    s.sources.length > 1 ? `<span>${s.sources.length} källor</span>` : '',
+    `<span>${esc(ago(s.published))}</span>`
+  ].join('');
+  const url = ok(s.url);
+  const q = s.quote && s.quote.text ? `<blockquote class="q">”${esc(s.quote.text)}”${s.quote.who ? `<cite>– ${esc(s.quote.who)}</cite>` : ''}</blockquote>` : '';
+  const srcs = s.sources.map(x => ok(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)} →</a>` : `<span>${esc(x.name)}</span>`).join('');
+  return `<article class="story${lead ? ' lead' : ''}"><div class="tags">${tags}</div><h3>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}</h3>${s.summary ? `<p>${esc(s.summary)}</p>` : ''}${q}<div class="srcs">${srcs}</div></article>`;
+}
+
+function render() {
+  $('refresh').classList.toggle('busy', loading);
+  $('refresh').disabled = loading;
+  $('t-city').setAttribute('aria-selected', tab === 'city');
+  $('t-world').setAttribute('aria-selected', tab === 'world');
+  $('chips').innerHTML = CATS.map(([k, l]) => `<button type="button" data-c="${k}" aria-pressed="${k === cat}">${l}</button>`).join('');
+  if (!data) { $('meta').textContent = loading ? 'Hämtar nyheter…' : ''; return; }
+  $('meta').textContent = (loading ? 'Söker efter nya… · ' : '') + `Nyheterna uppdaterades ${ago(data.updated).toLowerCase()}`;
+  const r = data.lastResult;
+  $('result').innerHTML = r && r.text ? `<a class="result" href="${esc(ok(r.url))}" target="_blank" rel="noopener"><small>${r.live ? 'Live-rapport' : 'Senaste resultat'} · ${esc(ago(r.date))}</small><b>${esc(r.text)}</b></a>` : '';
+  const list = (data[tab] || []).filter(s => cat === 'alla' || s.category === cat);
+  $('feed').innerHTML = list.length ? list.map((s, i) => story(s, i === 0 && cat === 'alla')).join('')
+    : '<div class="state"><b>Inget här just nu</b>Inga nyheter i den här kategorin.</div>';
+}
+
+async function load() {
+  if (loading) return;
+  loading = true; render();
+  try {
+    const res = await fetch('news.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+    $('err').innerHTML = '';
+    try { localStorage.setItem(K, JSON.stringify(data)); } catch {}
+  } catch {
+    $('err').innerHTML = `<div class="err">${data ? 'Kunde inte hämta nya nyheter – visar de senast sparade.' : 'Kunde inte hämta nyheterna. Kontrollera uppkopplingen och försök igen.'}</div>`;
+  }
+  loading = false; render();
+}
+
+$('refresh').addEventListener('click', load);
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cat = b.dataset.c; render(); } });
+const setTab = t => { tab = t; try { localStorage.setItem(K + '-tab', t); } catch {} render(); scrollTo({ top: 0 }); };
+$('t-city').addEventListener('click', () => setTab('city'));
+$('t-world').addEventListener('click', () => setTab('world'));
+// Hämta direkt när sidan öppnas, och igen när man kommer tillbaka till den
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+addEventListener('pageshow', e => { if (e.persisted) load(); });
+render();
+load();
+}
+</script>
+</body>
+</html>
