@@ -124,7 +124,6 @@ header{position:sticky;top:0;z-index:10;background:var(--head);-webkit-backdrop-
     </div>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" data-t="city" aria-selected="true">City</button>
-      <button type="button" role="tab" data-t="quotes" aria-selected="false">Citat</button>
       <button type="button" role="tab" data-t="world" aria-selected="false">Fotboll</button>
     </div>
   </header>
@@ -139,8 +138,7 @@ header{position:sticky;top:0;z-index:10;background:var(--head);-webkit-backdrop-
 <script>
 {
 const K = 'cityflode-cache-v2', SEEN = 'cityflode-seen-v1', UI = 'cityflode-ui-v1';
-const CATS = { city: [['alla','Alla'],['match','Match'],['transfer','Transfers'],['skada','Skador'],['klubb','Klubben'],['övrigt','Övrigt']],
-               quotes: [['city','City'],['world','Övrig fotboll'],['all','Alla']] };
+const CATS = { city: [['alla','Alla'],['citat','Citat'],['match','Match'],['transfer','Transfers'],['skada','Skador'],['klubb','Klubben'],['övrigt','Övrigt']] };
 CATS.world = CATS.city;
 const LABEL = Object.fromEntries(CATS.city);
 const $ = id => document.getElementById(id);
@@ -150,7 +148,8 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? 
                 set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
 let data = store.get(K, null);
-let ui = { tab: 'city', city: 'alla', world: 'alla', quotes: 'city', ...store.get(UI, {}) };
+let ui = { tab: 'city', city: 'alla', world: 'alla', ...store.get(UI, {}) };
+if (!CATS[ui.tab]) ui.tab = 'city';   // fliken "Citat" finns inte längre
 let seen = new Set(store.get(SEEN, []));
 let fresh = new Set();        // id:n som är nya sedan förra besöket
 let loading = false;
@@ -205,11 +204,8 @@ function post(s, i) {
       <p class="text"><a href="${esc(ok(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a></p>
       ${s.summary ? `<p class="sum">${esc(s.summary)}</p>` : ''}
       <div class="pills">${pills}</div>
-      ${qs.length ? quoteCard(qs[0]) : ''}
-      ${qs.length > 1 ? `<div class="extra" hidden>${qs.slice(1).map(quoteCard).join('')}</div><button class="more-q" type="button" data-more>Visa ${qs.length - 1} citat till</button>` : ''}
       <div class="acts">
         <button type="button" data-srcs aria-expanded="false">${I.src}<span>${s.sources.length} ${s.sources.length === 1 ? 'källa' : 'källor'}</span></button>
-        ${qs.length ? `<span style="display:flex;align-items:center;gap:4px">${I.quote}${qs.length} citat</span>` : ''}
         <a href="${esc(ok(s.url))}" target="_blank" rel="noopener" aria-label="Öppna artikeln">${I.open}</a>
         <button type="button" data-share aria-label="Dela">${I.share}</button>
       </div>
@@ -244,14 +240,25 @@ function render() {
   $('refresh').classList.toggle('busy', loading);
   if (!data) return;
   let html = '';
-  if (t === 'quotes') {
-    const list = ui.quotes === 'city' ? data.quotes : ui.quotes === 'world' ? data.worldQuotes
-      : [...(data.quotes || []), ...(data.worldQuotes || [])].sort((a, b) => b.published.localeCompare(a.published));
-    html = list?.length ? list.map(qpost).join('') : '<div class="state"><b>Inga citat just nu</b>Citaten plockas ur artiklarna – fler dyker upp efter presskonferenser och matcher.</div>';
+  const stories = data[t] || [], f = ui[t];
+  const quotesOf = list => list.flatMap(s => (s.quotes || []).map(q => ({ ...q, story: s.id, title: s.title, published: s.published })));
+  if (f === 'citat') {
+    const qs = quotesOf(stories).sort((a, b) => b.published.localeCompare(a.published));
+    html = qs.length ? qs.map(qpost).join('') : '<div class="state"><b>Inga citat just nu</b>Citaten plockas ur artiklarna – fler dyker upp efter presskonferenser och matcher.</div>';
   } else {
-    const list = (data[t] || []).filter(s => ui[t] === 'alla' || s.category === ui[t]);
-    html = (t === 'city' && ui.city === 'alla' ? pinned() : '') +
-      (list.length ? list.map(post).join('') : '<div class="state"><b>Inget här just nu</b>Inga nyheter i den här kategorin.</div>');
+    // Ett gemensamt flöde: nyheter i viktighetsordning, med citaten invävda som egna inlägg
+    const list = stories.filter(s => f === 'alla' || s.category === f);
+    const queue = quotesOf(list);
+    const out = [];
+    list.forEach((s, i) => {
+      out.push(post(s, i));
+      // först ett citat ur samma nyhet, annars nästa citat i tur
+      const j = queue.findIndex(q => q.story === s.id);
+      if (queue.length) out.push(qpost(queue.splice(j >= 0 ? j : 0, 1)[0]));
+    });
+    out.push(...queue.map(qpost));
+    html = (t === 'city' && f === 'alla' ? pinned() : '') +
+      (out.length ? out.join('') : '<div class="state"><b>Inget här just nu</b>Inga nyheter i den här kategorin.</div>');
   }
   $('feed').innerHTML = html;
   const n = (data.sources || []).length;
