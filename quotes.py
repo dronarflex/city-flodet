@@ -54,66 +54,92 @@ INTRO2 = re.compile(r"(?P<n>" + NAME + r")\s+(?:to|told|speaking to|said to|säg
 POSSESSOR = re.compile(r"(?P<n>" + NAME + r")(?:'s|’s)?\s")
 
 
-def extract(page, limit=3):
-    """Strikta regler: ett citat tas bara med om talaren står i samma stycke,
-    eller i stycket direkt före som slutar med t.ex. 'Guardiola told BBC Sport:'.
-    Hellre inget citat än ett citat med fel person."""
-    quotes, intro = [], ""
+OPEN_TAIL = re.compile(r"[“”\"]([^“”\"]{10,})$")
+END_PRON = re.compile(r"^[\s,]*(?:he|she|han|hon)\s+" + VERBS + r"[.,]?\s*$")
+
+
+def finish(text):
+    """Snygga till ett citat: inget avslutande kommatecken, alltid ett slutstecken."""
+    text = text.strip().strip("”\"").strip().rstrip(",;:–-").strip()
+    return text if text.endswith((".", "!", "?", "…")) else text + "."
+
+
+def extract(page, limit=None):
+    """Hämtar ALLA citat i artikeln, i artikelns ordning, grupperade per talare.
+
+    Strikta regler: ett citat tas bara med om talaren står i samma stycke,
+    i ett citat som fortsätter från föregående stycke, eller i stycket direkt före
+    som slutar med t.ex. 'Guardiola told BBC Sport:'. Hellre inget citat än fel person."""
+    found, seen = [], set()
+
+    def add(who, text):
+        text = finish(text)
+        key = re.sub(r"\W+", "", text.lower())[:60]
+        if who and len(text.split()) >= 3 and key not in seen:
+            seen.add(key)
+            found.append((who, text))
+
+    intro = carry = ""
     for p in paragraphs(page):
-        starts_with_quote = p[:1] in "“”\"–—"
+        # Svensk stil: "– Citat, säger Namn."
         if p[:1] in "–—":
             d = SV_DASH.match(p)
-            who = clean_who(d.group("n")) if d else intro
-            text = (d.group("q") if d else (SV_DASH_PLAIN.match(p) or {"q": ""})["q"] if SV_DASH_PLAIN.match(p) else "").strip().rstrip(",")
-            if who and len(text.split()) >= 6 and text not in [q["text"] for q in quotes]:
-                quotes.append({"text": text if text.endswith((".", "!", "?", "…")) else text + ".", "who": who})
-                intro = who if not d else intro
+            who = clean_who(d.group("n")) if d else (carry or intro)
+            m2 = SV_DASH_PLAIN.match(p)
+            text = d.group("q") if d else (m2.group("q") if m2 else "")
+            if who and text:
+                add(who, text)
+                carry = who
             continue
-        if not starts_with_quote:
-            intro = ""
-        para_who = ""
+        if p[:1] not in "“”\"":
+            intro = carry = ""
+        para_who, last_end = "", 0
         for m in QUOTE.finditer(p):
-            text = m.group(1).strip()
-            who = ""
+            text, who = m.group(1), ""
             a = AFTER_NAME.match(p[m.end():])
             if a and (a.group("a") or a.group("b")):
                 who = clean_who(a.group("a") or a.group("b"))
             elif a and a.group("pron"):
                 # "...," he said. -> bara om ett namn nämns tidigare i samma stycke
-                before = p[:m.start()]
-                names = [clean_who(x.group("n")) for x in POSSESSOR.finditer(before)]
-                names = [n for n in names if n and len(n.split()) >= 1 and n not in ("Sky Sports", "BBC Sport")]
-                if names:
-                    who = names[0]
+                names = [clean_who(x.group("n")) for x in POSSESSOR.finditer(p[:m.start()])]
+                names = [n for n in names if n and n not in ("Sky Sports", "BBC Sport")]
+                who = names[0] if names else (carry or intro if m.start() == 0 else "")
             if not who:
                 b = BEFORE_NAME.search(p[:m.start()])
                 if b:
                     who = clean_who(b.group("n"))
-            if not who and m.start() == 0 and intro:
-                who = intro
-            if not who and para_who and re.match(r"^[\s,]*(?:he|she|han|hon)\s+" + VERBS + r"[.,]?\s*$", p[:m.start()][-30:].split("”")[-1].split('"')[-1]):
+            if not who and m.start() == 0:
+                who = carry or intro
+            if not who and para_who and END_PRON.match(p[last_end:m.start()]):
                 who = para_who  # "A," he said. "B" -> samma talare
             para_who = who or para_who
-            if who and len(text.split()) >= 6:
-                text = text.rstrip(",")
-                if not text.endswith((".", "!", "?", "…")):
-                    text += "…"
-                if text not in [q["text"] for q in quotes]:
-                    quotes.append({"text": text, "who": who})
-        # Citat över flera stycken: börjar med " men stängs inte i stycket
-        if intro and p[:1] in "“”\"" and not QUOTE.match(p):
-            text = p[1:].strip().rstrip("”\"").rstrip(",")
-            if len(text.split()) >= 6 and text not in [q["text"] for q in quotes]:
-                quotes.append({"text": text if text.endswith((".", "!", "?", "…")) else text + "…", "who": intro})
+            last_end = m.end()
+            add(who, text)
+        # Ett citat som börjar i stycket men fortsätter i nästa
+        tail = OPEN_TAIL.search(p[last_end:])
+        carry = ""
+        if tail:
+            who = para_who if (para_who and END_PRON.match(p[last_end:last_end + tail.start()])) else \
+                (intro if last_end == 0 and tail.start() == 0 else "")
+            if not who and last_end == 0 and tail.start() == 0:
+                who = intro
+            if who:
+                add(who, tail.group(1))
+                carry = who
         i = INTRO.search(p) if len(p) < 160 else None
         i = i or (INTRO2.search(p) if len(p) < 160 else None)
         if i and clean_who(i.group("n")):
             intro = clean_who(i.group("n"))
-    quotes.sort(key=lambda q: -min(len(q["text"]), 260))
-    return quotes[:limit]
+
+    groups = {}
+    for who, text in found:
+        groups.setdefault(who, []).append(text)
+    out = [{"who": w, "parts": parts, "text": " ".join(parts)} for w, parts in groups.items()
+           if sum(len(x.split()) for x in parts) >= 6]
+    return out[:limit] if limit else out
 
 
-def quotes_for(url, limit=3):
+def quotes_for(url, limit=None):
     if "news.google." in url:
         return []
     try:
@@ -127,11 +153,13 @@ if __name__ == "__main__":
     for u in sys.argv[1:]:
         print(u)
         for q in quotes_for(u):
-            print("  –", q["who"], ":", q["text"][:160])
+            print("  –", q["who"])
+            for x in q["parts"]:
+                print("       ", x[:150])
 
 
 # --- Citat direkt i rubriker och ingresser -------------------------------
-COLON_Q = re.compile(r"(?:^|[.!?]\s+|…\s*)(?P<n>" + NAME + r"):\s*[“”\"](?P<q>[^“”\"]{20,400})(?:[”\"]|…|$)")
+COLON_Q = re.compile(r"(?:^|[.!?]\s+|…\s*)(?P<n>" + NAME + r"):\s*[“”\"](?P<q>[^“”\"]{20,400})[”\"]")
 HEAD_Q = re.compile(r"^[‘'“\"](?P<q>[^‘’'“”\"]{12,200})[’'”\"]\s*[-–:]\s*(?P<n>[A-ZÅÄÖ][\w'’.-]+(?:\s[A-ZÅÄÖ][\w'’.-]+){0,2})(?=$|\s+(?:on|says|admits|insists|reveals|explains|säger|om)\b|[,:;.!?])")
 SAYS_Q = re.compile(r"[“\"](?P<q>[^“”\"]{20,400})[”\"],?\s+(?:" + VERBS + r")\s+(?P<n>" + NAME + r")")
 
@@ -143,5 +171,6 @@ def from_text(title, summary):
         for m in rx.finditer(text or ""):
             who, q = clean_who(m.group("n")), m.group("q").strip().rstrip(",")
             if who and len(q.split()) >= 4 and q not in [x["text"] for x in out]:
-                out.append({"text": q if q.endswith((".", "!", "?", "…")) else q + ("" if rx is HEAD_Q else "." if rx is SAYS_Q else "…"), "who": who})
+                q = q if rx is HEAD_Q else finish(q)
+                out.append({"who": who, "parts": [q], "text": q})
     return out

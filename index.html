@@ -89,8 +89,10 @@ header{position:sticky;top:0;z-index:10;background:var(--head);-webkit-backdrop-
 .srcs small{color:var(--mute);margin-left:auto;flex:none}
 
 /* citatflödet */
-.qpost .qbig{margin:4px 0 0;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
-.qpost .qbig::before{content:"”";color:var(--acc);font-weight:800;font-size:26px;line-height:0;vertical-align:-6px;margin-right:3px}
+.qbig{margin:4px 0 0;font-size:18px;line-height:1.4;overflow-wrap:anywhere;border-left:3px solid var(--acc);padding-left:12px}
+.qbig p{margin:0 0 10px}
+.qbig p:last-child,.qbig div p:last-child{margin-bottom:0}
+.qbig>p:first-child::before{content:"”";color:var(--acc);font-weight:800;font-size:26px;line-height:0;vertical-align:-6px;margin-right:3px}
 .about{display:block;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--mute)}
 .about b{display:block;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 .about:hover{background:var(--hover)}
@@ -213,12 +215,19 @@ function post(s, i) {
     </div></article>`;
 }
 
+function quoteParts(q) {
+  const parts = q.parts?.length ? q.parts : [q.text];
+  const show = parts.slice(0, 3), rest = parts.slice(3);
+  return `<div class="qbig">${show.map(x => `<p>${esc(x)}</p>`).join('')}${rest.length ? `<div hidden>${rest.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}</div>` +
+    (rest.length ? `<button class="more-q" type="button" data-more data-n="${rest.length}">Visa hela citatet (${rest.length} stycken till)</button>` : '');
+}
+
 function qpost(q) {
   return `<article class="post qpost">
     ${av(q.who)}
     <div class="body">
       <div class="hd"><b>${esc(q.who)}</b><span class="dot">·</span><span>via ${esc(q.source)}</span><span class="dot">·</span><span>${esc(when(q.published))}</span>${fresh.has(q.story) ? '<i class="new"></i>' : ''}</div>
-      <p class="qbig">${esc(q.text)}</p>
+      ${quoteParts(q)}
       <a class="about" href="${esc(ok(q.url))}" target="_blank" rel="noopener"><span>Ur artikeln</span><b>${esc(q.title)}</b></a>
       <div class="acts"><a href="${esc(ok(q.url))}" target="_blank" rel="noopener">${I.open}<span>Läs</span></a><button type="button" data-share data-url="${esc(ok(q.url))}" data-title="${esc(q.who + ': ”' + q.text + '”')}" aria-label="Dela">${I.share}</button></div>
     </div></article>`;
@@ -302,7 +311,7 @@ $('pillnew').addEventListener('click', () => { $('pillnew').classList.remove('sh
 addEventListener('scroll', () => { if (scrollY < 100) $('pillnew').classList.remove('show'); }, { passive: true });
 $('feed').addEventListener('click', async e => {
   const more = e.target.closest('[data-more]');
-  if (more) { const x = more.previousElementSibling; x.hidden = !x.hidden; more.textContent = x.hidden ? `Visa ${x.children.length} citat till` : 'Dölj citat'; return; }
+  if (more) { const x = more.previousElementSibling.querySelector('[hidden], div'); if (!x) return; x.hidden = !x.hidden; more.textContent = x.hidden ? `Visa hela citatet (${more.dataset.n} stycken till)` : 'Visa mindre'; return; }
   const sb = e.target.closest('[data-srcs]');
   if (sb) { const box = sb.closest('.body').querySelector('.srcs'); box.classList.toggle('open'); sb.setAttribute('aria-expanded', box.classList.contains('open')); return; }
   const sh = e.target.closest('[data-share]');

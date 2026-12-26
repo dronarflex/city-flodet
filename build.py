@@ -179,19 +179,24 @@ def cluster(items, limit):
 
 
 def add_quotes(stories):
+    """Alla citat ur alla artiklar om nyheten, ett inlägg per talare och artikel."""
     jobs = [(s, u) for s in stories for u in s["_urls"]]
     with ThreadPoolExecutor(12) as ex:
-        results = list(ex.map(lambda j: quotes_for(j[1], 4), jobs))
-    found = [(s, {**q, "source": src, "url": url}) for s in stories for (t, sm, src, url) in s["_texts"] for q in from_text(t, sm)]
-    found += [(s, {**q, "source": s["_names"].get(u, s["source"]), "url": u}) for (s, u), qs in zip(jobs, results) for q in qs]
+        results = list(ex.map(lambda j: quotes_for(j[1]), jobs))
+    # citat ur artikeltexten först (de är fullständiga), sedan rubriker/ingresser
+    found = [(s, {**q, "source": s["_names"].get(u, s["source"]), "url": u}) for (s, u), qs in zip(jobs, results) for q in qs]
+    found += [(s, {**q, "source": src, "url": url}) for s in stories for (t, sm, src, url) in s["_texts"] for q in from_text(t, sm)]
+    key = lambda x: re.sub(r"\W+", "", x.lower())[:50]
     for s, q in found:
-        key = q["text"][:50].lower()
-        if all(key != x["text"][:50].lower() for x in s["quotes"]) and len(s["quotes"]) < 4:
-            s["quotes"].append(q)
+        have = {key(x) for g in s["quotes"] for x in g["parts"]}
+        # samma citat kan stå i flera tidningar – ta bara med det som är nytt
+        parts = [x for x in q["parts"] if key(x) not in have and not any(key(x) in key2 for key2 in have)]
+        if parts and sum(len(x.split()) for x in parts) >= 4:
+            s["quotes"].append({**q, "parts": parts, "text": " ".join(parts)})
     for s in stories:
         s.pop("_urls"); s.pop("_names"); s.pop("_texts")
     n = sum(len(s["quotes"]) for s in stories)
-    print(f"  {n} citat från {len(jobs)} artiklar")
+    print(f"  {n} citatinlägg från {len(jobs)} artiklar")
 
 
 def quote_feed(stories):
