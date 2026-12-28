@@ -236,8 +236,8 @@ def main():
     # Google-sökningarna kan ge träffar om andra "City"-lag
     city_raw = [i for i in city_raw if i["prio"] > 2 or is_city(i["title"])]
 
-    city = cluster(city_raw, 45)
-    world = cluster(world_raw, 35)
+    city = cluster(city_raw, 60)
+    world = cluster(world_raw, 40)
     print("Hämtar citat:")
     add_quotes(city + world)
 

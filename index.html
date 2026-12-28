@@ -30,7 +30,8 @@ svg{display:block}
 /* sidhuvud */
 header{position:sticky;top:0;z-index:10;background:var(--head);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .bar{display:flex;align-items:center;justify-content:space-between;height:53px;padding:0 16px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;line-height:1.1}
+.brand small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
 .logo{width:32px;height:32px;border-radius:50%;background:var(--sky);display:grid;place-items:center}
 .logo i{width:20px;height:20px;border-radius:50%;border:4px solid var(--navy);background:#fff;display:block}
 .icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
@@ -119,7 +120,7 @@ header{position:sticky;top:0;z-index:10;background:var(--head);-webkit-backdrop-
 <div class="col">
   <header>
     <div class="bar">
-      <div class="brand"><span class="logo"><i></i></span>City-flödet</div>
+      <div class="brand"><span class="logo"><i></i></span><span>City-flödet<small id="upd"></small></span></div>
       <button class="icon-btn" id="refresh" type="button" aria-label="Uppdatera">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
       </button>
@@ -190,11 +191,12 @@ function quoteCard(q) {
     <p class="qtext">${esc(q.text)}</p></a>`;
 }
 
-function post(s, i) {
+let topId = null;
+function post(s) {
   const qs = s.quotes || [];
   const isNew = fresh.has(s.id);
   const pills = [
-    i === 0 && ui[ui.tab] === 'alla' ? '<span class="pill hot">Största nyheten</span>' : '',
+    s.id === topId ? '<span class="pill hot">Störst just nu</span>' : '',
     `<span class="pill">${esc(LABEL[s.category] || 'Övrigt')}</span>`,
     s.rumor ? '<span class="pill rumor">Rykte</span>' : ''
   ].join('');
@@ -255,21 +257,17 @@ function render() {
     const qs = quotesOf(stories).sort((a, b) => b.published.localeCompare(a.published));
     html = qs.length ? qs.map(qpost).join('') : '<div class="state"><b>Inga citat just nu</b>Citaten plockas ur artiklarna – fler dyker upp efter presskonferenser och matcher.</div>';
   } else {
-    // Ett gemensamt flöde: nyheter i viktighetsordning, med citaten invävda som egna inlägg
-    const list = stories.filter(s => f === 'alla' || s.category === f);
-    const queue = quotesOf(list);
+    // Ett gemensamt flöde, senaste först: varje nyhet följs av citaten ur den
+    const list = stories.filter(s => f === 'alla' || s.category === f)
+      .sort((a, b) => b.published.localeCompare(a.published));
+    topId = list.reduce((best, s) => !best || s.score > best.score ? s : best, null)?.id;
     const out = [];
-    list.forEach((s, i) => {
-      out.push(post(s, i));
-      // först ett citat ur samma nyhet, annars nästa citat i tur
-      const j = queue.findIndex(q => q.story === s.id);
-      if (queue.length) out.push(qpost(queue.splice(j >= 0 ? j : 0, 1)[0]));
-    });
-    out.push(...queue.map(qpost));
+    list.forEach(s => { out.push(post(s)); out.push(...quotesOf([s]).map(qpost)); });
     html = (t === 'city' && f === 'alla' ? pinned() : '') +
       (out.length ? out.join('') : '<div class="state"><b>Inget här just nu</b>Inga nyheter i den här kategorin.</div>');
   }
   $('feed').innerHTML = html;
+  $('upd').textContent = `Uppdaterad ${when(data.updated) === 'nu' ? 'nyss' : 'för ' + when(data.updated) + ' sedan'}`;
   const n = (data.sources || []).length;
   $('foot').textContent = `Uppdaterad ${when(data.updated) === 'nu' ? 'nyss' : 'för ' + when(data.updated) + ' sedan'} · ${n} källor, bl.a. ${(data.sources || []).filter(s => COLORS[s]).slice(0, 8).join(', ')}. Citat plockas automatiskt ur artiklarna och visas bara när det står tydligt vem som sa dem.`;
 }
